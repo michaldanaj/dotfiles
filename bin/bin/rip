@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# rip — zgrywa CD whipperem (przez podmana) i wysyła powiadomienie ntfy na telefon.
+# Użycie: rip [dodatkowe opcje dla "whipper cd rip"]
+# Instalacja: zapisz jako ~/.local/bin/rip i nadaj prawa: chmod +x ~/.local/bin/rip
+
+set -u
+
+# --- Ustawienia -----------------------------------------------------------
+NTFY_TOPIC="${NTFY_TOPIC:-micrip-notify}"   # losowa nazwa tematu z aplikacji ntfy
+NTFY_SERVER="${NTFY_SERVER:-https://ntfy.sh}"
+OUTPUT_DIR="${OUTPUT_DIR:-$HOME/Muzyka/rip}"
+CONFIG_DIR="${CONFIG_DIR:-$HOME/.config/whipper}"
+# --------------------------------------------------------------------------
+
+mkdir -p "$OUTPUT_DIR" "$CONFIG_DIR"
+
+start=$(date +%s)
+
+whipper cd rip "$@"
+rc=$?
+
+elapsed=$(( $(date +%s) - start ))
+czas="$((elapsed / 60)) min $((elapsed % 60)) s"
+
+if [ "$rc" -eq 0 ]; then
+  title="Zgrywanie CD zakończone"
+  msg="Gotowe w $czas. Możesz włożyć następną płytę."
+  tags="white_check_mark"
+  prio="default"
+else
+  title="Zgrywanie CD: błąd"
+  msg="Whipper zakończył się kodem $rc po $czas. Sprawdź log."
+  tags="x"
+  prio="high"
+fi
+
+curl -fsS -o /dev/null \
+  -H "Title: $title" \
+  -H "Tags: $tags" \
+  -H "Priority: $prio" \
+  -d "$msg" \
+  "$NTFY_SERVER/$NTFY_TOPIC" \
+  || echo "Uwaga: nie udało się wysłać powiadomienia ntfy" >&2
+
+exit "$rc"
