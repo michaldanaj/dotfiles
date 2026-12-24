@@ -7,15 +7,14 @@
 (defvar
   tap-time          200
   nav-hold-time     170
-  ;; space-tap-time    200
-  ;; space-hold-time   200
   hrm-timeout       200
 )
 
 (defsrc
-  caps spc
+  caps
   h    j    k    l    u    i    ,    m    y    o    n    .    w    b
   a    ;    d    s
+  lalt ralt
 )
 
 ;; Przypisanie klawiszy do rąk — standardowy podział QWERTY
@@ -25,26 +24,21 @@
 )
 
 (deflayer default
-  @cnav     _
+  @cnav
   _   _   @k-ctl  @l-win  _   _   _   _   _   _   _   _   _   _
   @a-win    @scln-win  @d-ctl  @s-win
+  _    _
 )
 
 (deflayer nav
-  _    _
-  left down up right pgdn pgup pgdn C-right home end C-left C-right C-right C-left
+  _
+  left down up right pgdn pgup pgup pgdn home end home end C-right C-left
   _    _    _    _
-)
-
-(deflayer spacenav
-  _    _
-  home _    pgup end  _    _    _    _    _    _    _    _    _    _
-  _    _    _    _
+  bspc del
 )
 
 (defalias
   cnav      (tap-hold $tap-time $nav-hold-time esc (layer-while-held nav))
-  ;; spcnav    (tap-hold-press $space-tap-time $space-hold-time spc (layer-while-held spacenav))
 
   ;; Chordal hold: klawisz tej samej ręki co litera -> zawsze tap,
   ;; klawisz przeciwnej ręki -> hold (prawdziwy chord)
